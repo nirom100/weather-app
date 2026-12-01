@@ -29,5 +29,10 @@ body {
   width: 400px;
   height: 900px;
   overflow: auto;
+  scrollbar-width: none;
   border-radius: $border-radius;
+
+  &.show-background {
+    background: var(--condition-url) center / cover;
+  }
 }

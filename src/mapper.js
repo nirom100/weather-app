@@ -36,7 +36,8 @@ export function mapCurrentHourForecast(result) {
   const tomorrow = result.forecast?.forecastday[1].hour;
 
   // get current hour
-  const hour = new Date().getHours();
+  const time = result.location.localtime.split(" ")[1];
+  const hour = Number(time.split(":")[0]);
 
   // determine lengths of arrays & combine
   const hoursToday = today.slice(hour);

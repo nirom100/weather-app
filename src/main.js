@@ -3,6 +3,13 @@ import { formatDate, formatHour } from "./utils";
 
 loadWeather();
 
+function renderDetailBackground(data) {
+  const appElement = document.querySelector("#app");
+
+  appElement.classList.add("show-background");
+  appElement.style.setProperty("--condition-url", `url("${data.condition}")`);
+}
+
 function renderCurrentWeather(data) {
   document.querySelector(".current-weather__city").textContent = data.city;
   document.querySelector(".current-weather__temp").textContent =
@@ -113,7 +120,8 @@ function renderLoading(isLoading) {
 async function loadWeather() {
   renderLoading(true);
   try {
-    const currentForecast = await getDailyForecast("Düsseldorf", 3, Date.now);
+    const currentForecast = await getDailyForecast("Almaty", 3, Date.now);
+    renderDetailBackground(currentForecast);
     renderCurrentWeather(currentForecast);
     renderForecastSummary(currentForecast);
     renderHourlyForecast(currentForecast);
