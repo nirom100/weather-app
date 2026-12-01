@@ -1,4 +1,5 @@
 @use "variables" as *;
+@use "mixins" as *;
 
 .current-weather {
   display: flex;
@@ -24,21 +25,10 @@
 }
 
 .day-forecast {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
-  margin: 2rem 0;
-  padding: 1rem;
-
-  border-radius: $border-radius;
-  backdrop-filter: blur(5px);
-  box-shadow: $text-shadow;
+  @include card();
 
   &__summary {
-    text-align: left;
-    border-bottom: 1px solid rgba(255, 254, 254, 0.424);
-    padding-bottom: 1rem;
+    @include cardHeader();
   }
 
   &__list {
@@ -54,5 +44,53 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
+}
+
+.td-forecast {
+  @include card();
+
+  &__summary {
+    @include cardHeader();
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    &:nth-child(-n + 2) {
+      border-bottom: 1px solid rgba(255, 254, 254, 0.424);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+  }
+
+  &__day {
+    width: 3rem;
+  }
+
+  &__icon {
+    height: 40px;
+    width: 40px;
+  }
+}
+
+.detail-forecasts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.detail-forecast {
+  @include card();
+  margin: 0;
+  align-items: center;
+
+  &__data {
+    font-size: x-large;
+    padding-bottom: 1rem;
   }
 }

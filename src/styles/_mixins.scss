@@ -1,5 +1,26 @@
+@use "variables" as *;
+
 @mixin largeScreens {
   @media screen and (min-width: 700px) {
     @content;
   }
+}
+
+@mixin card() {
+  display: flex;
+  flex-direction: column;
+
+  gap: 1rem;
+  padding: 1rem;
+  margin: 2rem 0;
+
+  border-radius: $border-radius;
+  backdrop-filter: blur(5px);
+  box-shadow: $text-shadow;
+}
+
+@mixin cardHeader() {
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 254, 254, 0.424);
+  padding-bottom: 1rem;
 }

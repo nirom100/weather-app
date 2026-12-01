@@ -1,7 +1,11 @@
+import {
+  mapCurrentHourForecast,
+  mapDetailForecast,
+  mapThreeDayForecast,
+} from "./mapper";
+
 const BASE_URL = "https://api.weatherapi.com/v1";
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
-
-const currentCity = "Düsseldorf";
 
 export async function getCurrent(currentCity) {
   const params = new URLSearchParams({
@@ -45,24 +49,8 @@ export async function getDailyForecast(currentCity, days, date) {
   }
 }
 
-function mapCurrentHourForecast(result) {
-  // Get day 0 + 1
-  const today = result.forecast?.forecastday[0].hour;
-  const tomorrow = result.forecast?.forecastday[1].hour;
-
-  // get current hour
-  const hour = new Date().getHours();
-
-  // determine lengths of arrays & combine
-  const hoursToday = today.slice(hour);
-  const missingLength = 24 - hoursToday.length;
-  const missingTomorrow = tomorrow.slice(0, missingLength);
-
-  const merged = hoursToday.concat(missingTomorrow);
-  return merged;
-}
-
 function mapResultToObj(result) {
+  console.log(result);
   const location = result.location;
   const currentData = result.current;
   const forecastDayData = result.forecast?.forecastday?.[0]?.day;
@@ -76,5 +64,7 @@ function mapResultToObj(result) {
     maxTemp: forecastDayData.maxtemp_c,
     maxWind: forecastDayData.maxwind_kph,
     dayHour: mapCurrentHourForecast(result),
+    threeDayForecast: mapThreeDayForecast(result),
+    detailForecast: mapDetailForecast(result),
   };
 }
