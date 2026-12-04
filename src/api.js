@@ -1,10 +1,9 @@
 import {
+  mapBasicForecast,
   mapCurrentHourForecast,
   mapDetailForecast,
   mapThreeDayForecast,
 } from "./mapper";
-
-import { getConditionImagePath } from "./conditions";
 
 const BASE_URL = "https://api.weatherapi.com/v1";
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
@@ -33,22 +32,10 @@ export async function getDailyForecast(currentCity, days, date) {
 }
 
 function mapResultToObj(result) {
-  console.log(result);
-  const location = result.location;
-  const currentData = result.current;
-  const forecastDayData = result.forecast?.forecastday?.[0]?.day;
+  console.log("mainresult", result);
 
   return {
-    city: location.name,
-    currentTemp: currentData.temp_c,
-    description: currentData.condition.text,
-    condition: getConditionImagePath(
-      currentData.condition.code,
-      currentData.is_day,
-    ),
-    minTemp: forecastDayData.mintemp_c,
-    maxTemp: forecastDayData.maxtemp_c,
-    maxWind: forecastDayData.maxwind_kph,
+    basicForecast: mapBasicForecast(result),
     dayHour: mapCurrentHourForecast(result),
     threeDayForecast: mapThreeDayForecast(result),
     detailForecast: mapDetailForecast(result),

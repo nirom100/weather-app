@@ -1,133 +1,84 @@
-import { getDailyForecast } from "./fetch";
-import { formatDate, formatHour } from "./utils";
+import { getDailyForecast } from "./api";
+import { initListActions, renderCityList } from "./cityList";
+import { initDetailActions } from "./detail";
 
-loadWeather();
+const STORAGE_KEY = "cityNames";
+const DEFAULT_CITIES = ["Almaty", "Tiflis", "Berlin", "Lyon", "Chiang Mai"];
 
-function renderDetailBackground(data) {
-  const appElement = document.querySelector("#app");
+loadMain();
 
-  appElement.classList.add("show-background");
-  appElement.style.setProperty("--condition-url", `url("${data.condition}")`);
+function getCityNames() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY));
 }
 
-function renderCurrentWeather(data) {
-  document.querySelector(".current-weather__city").textContent = data.city;
-  document.querySelector(".current-weather__temp").textContent =
-    `${Math.round(data.currentTemp)}°`;
-  document.querySelector(".current-weather__description").textContent =
-    data.description;
-  document.querySelector(".current-weather__min-temp").textContent =
-    `T: ${Math.round(data.minTemp)}°`;
-  document.querySelector(".current-weather__max-temp").textContent =
-    `H: ${Math.round(data.maxTemp)}°`;
+function saveCityNames(cityNames) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cityNames));
 }
 
-function renderHourlyForecast(data) {
-  const forecastList = document.querySelector(".day-forecast__list");
-  const forecastItem = `<div class="day-forecast__hour">
-            <p class="day-forecast__time"></p>
-            <img
-              src=""
-              alt=""
-              class="day-forecast__icon"
-            />
-            <p class="day-forecast__temp"></p>
-          </div>`;
-
-  forecastList.innerHTML = forecastItem.repeat(24);
-
-  const hourElements = forecastList.querySelectorAll(".day-forecast__hour");
-
-  hourElements.forEach((element, i) => {
-    const hour = data.dayHour[i];
-
-    element.querySelector(".day-forecast__time").textContent =
-      i === 0 ? "Jetzt" : formatHour(hour.time);
-
-    element.querySelector(".day-forecast__icon").src = hour.condition.icon;
-
-    element.querySelector(".day-forecast__temp").textContent =
-      `${Math.round(hour.temp_c)}°`;
-  });
+function initLocalStorage() {
+  const cityNames = getCityNames();
+  if (!cityNames || cityNames.length === 0) {
+    saveCityNames(DEFAULT_CITIES);
+  }
 }
 
-function renderThreeDayForecast(data) {
-  const forecastList = document.querySelector(".td-forecast__list");
-  const forecastItem = `<div class="td-forecast__item">
-            <p class="td-forecast__day"></p>
-            <img
-              src=""
-              alt=""
-              class="td-forecast__icon"
-            />
-            <p class="td-forecast__min-temp"></p>
-            <p class="td-forecast__max-temp"></p>
-            <p class="td-forecast__wind"></p>
-          </div>`;
-
-  forecastList.innerHTML = forecastItem.repeat(3);
-
-  const dayElements = forecastList.querySelectorAll(".td-forecast__item");
-
-  dayElements.forEach((element, i) => {
-    const day = data[i];
-
-    element.querySelector(".td-forecast__day").textContent =
-      i === 0 ? "Heute: " : formatDate(day.date) + ": ";
-
-    element.querySelector(".td-forecast__icon").src = day.icon;
-
-    element.querySelector(".td-forecast__min-temp").textContent =
-      `T: ${Math.round(day.min_temp)}°`;
-    element.querySelector(".td-forecast__max-temp").textContent =
-      `H: ${Math.round(day.max_temp)}°`;
-    element.querySelector(".td-forecast__wind").textContent =
-      `Wind: ${Math.round(day.wind)} km/h`;
-  });
+export function isFavorite(city) {
+  return getCityNames().includes(city);
 }
 
-function renderDetailForecast(data) {
-  const forecastList = document.querySelector(".detail-forecasts");
-  const forecastItem = `<div class="detail-forecast">
-          <p class="detail-forecast__title"></p>
-          <p class="detail-forecast__data"></p>
-        </div>`;
+export function addFavorite(city) {
+  const cityNames = getCityNames();
+  const button = document.querySelector(".detail-actions__favorite");
 
-  forecastList.innerHTML = forecastItem.repeat(6);
+  if (!cityNames.includes(city)) {
+    cityNames.push(city);
+    saveCityNames(cityNames);
+  }
 
-  const detailElements = forecastList.querySelectorAll(".detail-forecast");
-
-  detailElements.forEach((element, i) => {
-    element.querySelector(".detail-forecast__title").textContent =
-      data[i].title;
-    element.querySelector(".detail-forecast__data").textContent = data[i].value;
-  });
+  button.classList.add("hidden");
 }
 
-function renderForecastSummary(data) {
-  const forecastSummaryEl = document.querySelector(".day-forecast__summary");
-  const forecastSummary =
-    "Heute " + data.description + ". Wind bis zu: " + data.maxWind + "km/h.";
-
-  forecastSummaryEl.innerHTML = forecastSummary;
+export function removeFavorite(city) {
+  const cityNames = getCityNames();
+  saveCityNames(cityNames.filter((name) => name != city));
 }
 
-function renderLoading(isLoading) {
-  const loadingElement = document.getElementById("loading");
-  loadingElement.classList.toggle("loading--hidden", !isLoading);
+async function loadForecasts() {
+  const cityNames = getCityNames();
+  const forecastList = [];
+
+  for (const name of cityNames) {
+    forecastList.push(await getDailyForecast(name, 3, Date.now));
+  }
+
+  return forecastList;
 }
 
-async function loadWeather() {
-  renderLoading(true);
+export function showView(name) {
+  if (name === "list") {
+    document.querySelector(".view-list").classList.remove("hidden");
+    document.querySelector(".view-detail").classList.add("hidden");
+    document.querySelector(".view-loading").classList.add("hidden");
+  } else if (name === "detail") {
+    document.querySelector(".view-detail").classList.remove("hidden");
+    document.querySelector(".view-list").classList.add("hidden");
+    document.querySelector(".view-loading").classList.add("hidden");
+  } else if (name === "loading") {
+    document.querySelector(".view-loading").classList.remove("hidden");
+    document.querySelector(".view-list").classList.add("hidden");
+    document.querySelector(".view-detail").classList.add("hidden");
+  }
+}
+
+async function loadMain() {
+  showView("loading");
+  initDetailActions();
   try {
-    const currentForecast = await getDailyForecast("Almaty", 3, Date.now);
-    renderDetailBackground(currentForecast);
-    renderCurrentWeather(currentForecast);
-    renderForecastSummary(currentForecast);
-    renderHourlyForecast(currentForecast);
-    renderThreeDayForecast(currentForecast.threeDayForecast);
-    renderDetailForecast(currentForecast.detailForecast);
+    initLocalStorage();
+    const savedForecasts = await loadForecasts();
+    renderCityList(savedForecasts);
+    initListActions();
   } finally {
-    renderLoading(false);
+    showView("list");
   }
 }

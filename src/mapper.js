@@ -1,4 +1,5 @@
 import { formatTime } from "./utils.js";
+import { getConditionImagePath } from "./conditions.js";
 
 export function mapDetailForecast(result) {
   const current = result.current;
@@ -46,4 +47,24 @@ export function mapCurrentHourForecast(result) {
 
   const merged = hoursToday.concat(missingTomorrow);
   return merged;
+}
+
+export function mapBasicForecast(result) {
+  const location = result.location;
+  const currentData = result.current;
+  const forecastDayData = result.forecast?.forecastday?.[0]?.day;
+
+  return {
+    city: location.name,
+    country: location.country,
+    currentTemp: currentData.temp_c,
+    description: currentData.condition.text,
+    condition: getConditionImagePath(
+      currentData.condition.code,
+      currentData.is_day,
+    ),
+    minTemp: forecastDayData.mintemp_c,
+    maxTemp: forecastDayData.maxtemp_c,
+    maxWind: forecastDayData.maxwind_kph,
+  };
 }

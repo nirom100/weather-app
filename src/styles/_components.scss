@@ -1,6 +1,21 @@
 @use "variables" as *;
 @use "mixins" as *;
 
+.detail-actions {
+  display: flex;
+  justify-content: space-between;
+  margin: 1rem 0;
+
+  &__back,
+  &__favorite {
+    @include icon-button;
+  }
+
+  &__favorite.is-active svg {
+    fill: currentColor;
+  }
+}
+
 .current-weather {
   display: flex;
   flex-direction: column;
@@ -26,6 +41,7 @@
 
 .day-forecast {
   @include card();
+  margin: 2rem 0;
 
   &__summary {
     @include cardHeader();
