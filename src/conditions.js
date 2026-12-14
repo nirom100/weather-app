@@ -3,7 +3,7 @@ export function getConditionImagePath(code, isDay = false) {
 
   if (!condition) return null;
 
-  return "/src/conditionImages/" + condition[isDay ? "day" : "night"];
+  return "/conditionImages/" + condition[isDay ? "day" : "night"];
 }
 
 const CONDITION_IMAGES = [
