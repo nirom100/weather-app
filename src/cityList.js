@@ -1,5 +1,7 @@
+import { getAutocomplete, getDailyForecast } from "./api";
 import { renderDetails } from "./detail";
 import { removeFavorite, showView } from "./main";
+import { debounce } from "./utils";
 
 const deleteIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -16,6 +18,56 @@ export function initListActions() {
     document.querySelectorAll(".city-delete").forEach((element) => {
       element.classList.toggle("city-delete--hidden", !isEditing);
     });
+  });
+}
+
+export function renderCitySearch() {
+  const searchbar = document.querySelector(".searchbar__input");
+  const searchlist = document.querySelector(".searchbar__list");
+
+  searchbar.addEventListener(
+    "input",
+    debounce(async (e) => {
+      const input = e.target.value;
+      searchlist.replaceChildren();
+
+      if (!input) return;
+      const result = await getAutocomplete(input);
+
+      result.forEach((element) => {
+        const li = document.createElement("li");
+        li.className = "searchbar__item";
+        li.textContent = `${element.name}, ${element.country}`;
+
+        li.addEventListener("click", async () => {
+          showView("loading");
+          try {
+            const forecast = await getDailyForecast(`${element.name}`, 3);
+            renderDetails(forecast);
+            showView("detail");
+          } catch {
+            showView("list");
+          }
+
+          searchbar.value = "";
+          searchlist.replaceChildren();
+        });
+
+        searchlist.appendChild(li);
+      });
+    }, 400),
+  );
+
+  document.addEventListener("click", (e) => {
+    if (!searchbar.contains(e.target)) {
+      searchlist.classList.add("searchbar__list--hidden");
+    }
+  });
+
+  searchbar.addEventListener("click", (e) => {
+    if (searchbar.contains(e.target)) {
+      searchlist.classList.remove("searchbar__list--hidden");
+    }
   });
 }
 

@@ -1,4 +1,4 @@
-import { showView, addFavorite, isFavorite } from "./main";
+import { showView, addFavorite, isFavorite, reloadCityList } from "./main";
 import { formatDate, formatHour } from "./utils";
 
 export function initDetailActions() {
@@ -6,7 +6,7 @@ export function initDetailActions() {
   const favorite = document.querySelector(".detail-actions__favorite");
 
   goBack.addEventListener("click", () => {
-    showView("list");
+    reloadCityList();
   });
 
   favorite.addEventListener("click", () => {

@@ -1,9 +1,9 @@
 import { getDailyForecast } from "./api";
-import { initListActions, renderCityList } from "./cityList";
+import { initListActions, renderCityList, renderCitySearch } from "./cityList";
 import { initDetailActions } from "./detail";
 
 const STORAGE_KEY = "cityNames";
-const DEFAULT_CITIES = ["Almaty", "Tiflis", "Berlin", "Lyon", "Chiang Mai"];
+const DEFAULT_CITIES = ["Almaty", "Tiflis", "Berlin", "Chiang Mai"];
 
 loadMain();
 
@@ -54,20 +54,27 @@ async function loadForecasts() {
   return forecastList;
 }
 
+export async function reloadCityList() {
+  showView("loading");
+  const savedForecasts = await loadForecasts();
+  renderCityList(savedForecasts);
+  showView("list");
+}
+
 export function showView(name) {
-  if (name === "list") {
-    document.querySelector(".view-list").classList.remove("hidden");
-    document.querySelector(".view-detail").classList.add("hidden");
-    document.querySelector(".view-loading").classList.add("hidden");
-  } else if (name === "detail") {
-    document.querySelector(".view-detail").classList.remove("hidden");
-    document.querySelector(".view-list").classList.add("hidden");
-    document.querySelector(".view-loading").classList.add("hidden");
-  } else if (name === "loading") {
-    document.querySelector(".view-loading").classList.remove("hidden");
-    document.querySelector(".view-list").classList.add("hidden");
-    document.querySelector(".view-detail").classList.add("hidden");
-  }
+  document
+    .querySelector(".view-list")
+    .classList.toggle("hidden", name !== "list");
+  document
+    .querySelector(".view-detail")
+    .classList.toggle("hidden", name !== "detail");
+  document
+    .querySelector(".view-loading")
+    .classList.toggle("hidden", name !== "loading");
+
+  document
+    .querySelector("#app")
+    .classList.toggle("show-background", name === "detail");
 }
 
 async function loadMain() {
@@ -76,6 +83,7 @@ async function loadMain() {
   try {
     initLocalStorage();
     const savedForecasts = await loadForecasts();
+    renderCitySearch();
     renderCityList(savedForecasts);
     initListActions();
   } finally {
