@@ -3,7 +3,11 @@ export function getConditionImagePath(code, isDay = false) {
 
   if (!condition) return null;
 
-  return "/conditionImages/" + condition[isDay ? "day" : "night"];
+  return (
+    import.meta.env.BASE_URL +
+    "conditionImages/" +
+    condition[isDay ? "day" : "night"]
+  );
 }
 
 const CONDITION_IMAGES = [
