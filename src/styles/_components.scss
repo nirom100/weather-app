@@ -186,7 +186,9 @@
   gap: 1.5rem;
   display: flex;
   flex-direction: column;
-  background: var(--condition-url) center / cover;
+  background:
+    var(--condition-url) center / cover,
+    $basic-gradient;
   cursor: pointer;
 
   &__header,

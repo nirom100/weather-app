@@ -1,7 +1,9 @@
+const FALLBACK_BACKGROUND = "linear-gradient(#96b5cd, #e8e3e0)";
+
 export function getConditionImagePath(code, isDay = false) {
   const condition = CONDITION_IMAGES.find((cond) => cond.code === code);
 
-  if (!condition) return null;
+  if (!condition) return FALLBACK_BACKGROUND;
 
   return (
     import.meta.env.BASE_URL +
